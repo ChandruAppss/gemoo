@@ -1,0 +1,158 @@
+/* Outreach Cockpit — the Gemooo user dashboard. Layout assembled 50% from the
+   21stdev library (analytics-dashboard stat grid · modern-side-bar · chart donut
+   · table), re-tokenized to Gemooo blue/Inter. Reads the app's globals.css vars. */
+
+.cockpit {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  min-height: 100vh;
+  background: var(--smoke);
+  font-family: var(--font);
+}
+
+/* ── sidebar (from modern-side-bar) ── */
+.sidebar {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 22px 16px;
+  background: #ffffff;
+  border-right: 1px solid var(--line);
+}
+.brand {
+  font-weight: 800;
+  font-size: 20px;
+  color: var(--ink);
+  padding: 4px 10px 16px;
+  text-decoration: none;
+}
+.brand span { color: var(--blue-bright); }
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--muted);
+  text-decoration: none;
+  transition: background 0.14s, color 0.14s;
+}
+.navItem:hover { background: var(--smoke); color: var(--ink); }
+.navItem.active { background: #e6ecff; color: var(--blue); }
+.navIcon { width: 18px; text-align: center; }
+.sideSpacer { flex: 1; }
+.sideFoot {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sideEmail { font-size: 12px; color: var(--faint); padding: 0 10px; word-break: break-all; }
+
+/* ── main ── */
+.main { padding: 26px clamp(20px, 3vw, 40px) 80px; max-width: 1120px; }
+.today {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: linear-gradient(90deg, #eef3ff, #f6f8ff);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px 16px;
+  font-size: 14px;
+  color: var(--ink);
+  margin-bottom: 20px;
+}
+.today b { color: var(--blue); }
+.today a { color: var(--blue); font-weight: 700; text-decoration: none; margin-left: auto; }
+.today a:hover { text-decoration: underline; }
+
+.pageHead { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+.pageTitle { font-size: 24px; font-weight: 800; color: var(--ink); }
+.pageSub { font-size: 13px; color: var(--muted); }
+
+/* ── stat row (from analytics-dashboard) ── */
+.statRow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 18px; }
+.stat {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 18px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 30px -22px rgba(20, 33, 95, 0.28);
+}
+.statLabel { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); font-weight: 700; }
+.statValue { font-size: 28px; font-weight: 800; color: var(--ink); margin-top: 6px; font-variant-numeric: tabular-nums; }
+.statValue.gold { color: var(--blue); }
+.statValue.warn { color: #c2410c; }
+.statMeta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.tierMini { display: inline-flex; gap: 6px; margin-top: 6px; }
+.tierPip { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+.tierPip.g { background: var(--tier-gold-bg); color: var(--tier-gold-tx); }
+.tierPip.s { background: var(--tier-silver-bg); color: var(--tier-silver-tx); }
+.lowPill { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; color: #c2410c; background: #fff2e8; padding: 2px 9px; border-radius: 999px; }
+
+/* ── grid: pipeline donut + credits/usage ── */
+.midGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 14px 30px -22px rgba(20, 33, 95, 0.28);
+}
+.cardHead { font-size: 15px; font-weight: 700; color: var(--ink); margin-bottom: 16px; }
+
+/* donut (from chart) */
+.donutWrap { display: flex; align-items: center; gap: 22px; }
+.donut {
+  width: 132px; height: 132px; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center;
+  -webkit-mask: radial-gradient(farthest-side, transparent 58%, #000 59%);
+  mask: radial-gradient(farthest-side, transparent 58%, #000 59%);
+}
+.donutHole { position: absolute; text-align: center; }
+.donutCenter { position: relative; width: 132px; height: 132px; display: grid; place-items: center; }
+.donutBig { font-size: 26px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1; }
+.donutSmall { font-size: 11px; color: var(--muted); }
+.legend { display: grid; gap: 9px; }
+.legendRow { display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--ink); }
+.dot { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+.legendRow b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.emptyPipe { color: var(--muted); font-size: 13.5px; }
+
+/* credits & usage */
+.creditsBig { font-size: 34px; font-weight: 800; color: var(--blue); font-variant-numeric: tabular-nums; line-height: 1; }
+.creditsSub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.spark { width: 100%; height: 46px; margin: 14px 0 4px; }
+.sparkLabel { font-size: 11px; color: var(--faint); }
+.creditsActions { display: flex; gap: 8px; margin-top: 14px; }
+.miniBtn {
+  flex: 1; text-align: center; font-size: 13px; font-weight: 700; padding: 10px; border-radius: 10px; text-decoration: none;
+  border: 1px solid var(--line); color: var(--blue); background: #fff;
+}
+.miniBtn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+.miniBtn:hover { opacity: 0.9; }
+
+@media (max-width: 960px) {
+  .cockpit { grid-template-columns: 1fr; }
+  .sidebar {
+    position: static; height: auto; flex-direction: row; align-items: center;
+    gap: 4px; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line);
+  }
+  .brand { padding: 4px 8px; }
+  .sideSpacer, .sideFoot { display: none; }
+  .statRow { grid-template-columns: 1fr 1fr; }
+  .statRow > :last-child { grid-column: span 2; }
+  .midGrid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .statRow { grid-template-columns: 1fr 1fr; }
+}

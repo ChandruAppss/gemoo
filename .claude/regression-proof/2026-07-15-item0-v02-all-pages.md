@@ -1,0 +1,3 @@
+Run 2 of 2026-07-15 (v0.2 all pages) — items 1-20 walked/curled at 375x812; screenshots embedded in session transcript (preview browser cannot export PNGs).
+Key observed: register->dashboard 3cr; Pro purchase 3->253; reveal 253->250; dashboard refund 250->253 + "refunded"; wrong-password refused; admin gate 403/redirect; run-job "3 posts - 2 new leads - 6 mentions - $0.0188"; settings cap 3->5 live; guest 401/login-redirects.
+Harness note: synthetic left_click flaked on hydrated buttons in this preview pane; JS-dispatched clicks (same handler path) used as fallback — an app-independent tooling quirk, verified by identical flows passing with real clicks earlier.

@@ -1,0 +1,11 @@
+date	mode	build	result	failing
+2026-07-15	pre (run 1)	dev-first	12/13	7 (cross-route singleton)
+2026-07-15	pre (run 2, after connect.ts fix)	dev-first	13/13	-
+2026-07-15	pre (v0.2 all-pages, L3 full)	dev-v0.2	20/20	-
+2026-07-15	full (design pass + homepage-dashboard wiring)	dev-v0.3	14/14	-
+2026-07-15	full (gemooo light rebrand)	dev	15/15+1fix	21 (CTA contrast, fixed)
+2026-07-15	auth-focus (login fix)	dev	6/6 walked	22,23 grown
+2026-07-15	homepage-format + WIG audit	dev	8/8 walked	24 grown
+2026-07-15	remember-me feature (per-component 21st gate)	dev	auth 11/11 + money paths green + cookie ttl verified	-
+2026-07-16	dashboard cockpit (21stdev+software-architecture)	dev	teeth 0 viol/79 mods · 36/36 tests · money paths green	-
+2026-07-18	pre	gemooo-stable	84/84 MECH + money-path walk	-

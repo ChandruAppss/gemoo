@@ -1,0 +1,184 @@
+/* Auth — Gemooo's own, on the 21st.dev "Full Screen Signup" STRUCTURE.
+   The split panel + tagline-lower-left composition is kept (approved); the
+   21st component's orange/amber palette is not — it made the login look like a
+   different product than the app it opens (the wordmark literally changed colour).
+
+   SIGNATURE — the panel is the inside of a cut stone. One light source at the
+   lower-left refracts through hard-edged facet planes and splits into the three
+   TIER METALS (gold / silver / bronze) — the same three that edge every lead
+   card. Tier is how Gemooo prices everything, so it's what you meet at the door.
+   Colours are the app's real tokens, not new ones. */
+
+.screen {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  /* not a flat fill — a room with a light in it, so the card sits IN something */
+  background:
+    radial-gradient(120% 90% at 50% -10%, #ffffff 0%, #f4f4f6 46%, #e9eaef 100%);
+  font-family: "Inter", -apple-system, "Segoe UI", sans-serif;
+}
+
+.panel {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 940px;
+  min-height: 580px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #ffffff;
+  border: 1px solid #e7e8ec;
+  border-radius: 22px;
+  overflow: hidden;
+  /* the SAME faceted light-edge the lead cards use: a lit top edge + a
+     directional shadow. The login was the only surface not on the system. */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 2px 6px -2px rgba(20, 33, 95, 0.10),
+    0 18px 40px -24px rgba(20, 33, 95, 0.30),
+    0 54px 100px -56px rgba(10, 14, 40, 0.5);
+}
+/* the seam where the stone meets the form — a tier-metal hairline, the same
+   three metals that edge every lead card */
+.panel::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: 50%;
+  width: 1px;
+  z-index: 2;
+  background: linear-gradient(180deg, transparent 0%, #f0b429 22%, #e6ebf2 52%, #b07a4a 80%, transparent 100%);
+  opacity: 0.55;
+}
+
+/* left: the stone interior */
+.side {
+  position: relative;
+  overflow: hidden;
+  padding: 46px 42px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #ffffff;
+  background:
+    /* facet planes — CONIC so the edges are hard and angular. A blurred radial
+       reads as fog; a cut stone has planes that meet at a line. */
+    /* Text bed: the tagline must sit on stone, not in the beam. Painted FIRST
+       in the stack so it lies over the fan below. */
+    linear-gradient(180deg, transparent 34%, rgba(7, 8, 13, 0.72) 68%, rgba(7, 8, 13, 0.94) 100%),
+    /* The light enters at the TOP corner and fans DOWN across the empty face.
+       Entering at the bottom put the brightest plane straight behind the type. */
+    /* NOTE: first and last stops MUST hold the same value. The cone wraps at
+       0deg — with 0.30 there and 0.01 at 90deg it snapped, drawing a hard seam
+       straight along the panel's top edge. */
+    conic-gradient(from 91deg at 0% 0%,
+      rgba(255, 209, 102, 0.01)  0deg,
+      rgba(255, 209, 102, 0.46)  5deg,
+      rgba(255, 209, 102, 0.04) 14deg,
+      rgba(226, 236, 250, 0.02) 20deg,
+      rgba(226, 236, 250, 0.36) 28deg,
+      rgba(226, 236, 250, 0.03) 39deg,
+      rgba(216, 152, 94, 0.04)  47deg,
+      rgba(216, 152, 94, 0.40)  56deg,
+      rgba(216, 152, 94, 0.03)  67deg,
+      rgba(255, 209, 102, 0.20) 78deg,
+      rgba(255, 209, 102, 0.01) 90deg),
+    /* where the beam enters the stone */
+    radial-gradient(56% 46% at 0% 0%, rgba(255, 232, 184, 0.5) 0%, rgba(255, 190, 110, 0.12) 44%, transparent 76%),
+    #07080d;
+}
+/* THE MOMENT — a single slow pass of light across the facets. One ambient
+   drift, not scattered effects: a gem catches the light as you turn it. */
+.side::after {
+  content: "";
+  position: absolute;
+  inset: -30% -60% -30% -30%;
+  pointer-events: none;
+  background: linear-gradient(74deg,
+    transparent 40%,
+    rgba(255, 240, 214, 0.22) 47%,
+    rgba(255, 255, 255, 0.46) 50%,
+    rgba(214, 232, 255, 0.20) 53%,
+    transparent 60%);
+  animation: sweep 13s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes sweep {
+  0%, 62% { transform: translate3d(-42%, 0, 0); opacity: 0; }
+  70% { opacity: 1; }
+  92%, 100% { transform: translate3d(42%, 0, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .side::after { animation: none; opacity: 0; }
+}
+
+/* facet edges — the hairlines where two planes meet, converging on the source */
+.side::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(74deg, rgba(255, 255, 255, 0.10) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(-58deg, rgba(255, 255, 255, 0.07) 0 1px, transparent 1px 58px);
+  -webkit-mask-image: radial-gradient(104% 96% at 0% 0%, #000 0%, transparent 84%);
+  mask-image: radial-gradient(104% 96% at 0% 0%, #000 0%, transparent 84%);
+}
+.tagline {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(1.75rem, 3.1vw, 2.45rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.032em;
+  max-width: 14ch;
+  color: #ffffff;
+  text-wrap: balance;
+}
+.sideSub {
+  position: relative;
+  z-index: 1;
+  margin-top: 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.62);
+  max-width: 30ch;
+}
+
+/* right: form */
+.formSide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 46px 42px;
+  background: #f7f7f8;
+}
+.formInner { width: 100%; max-width: 352px; }
+.mark {
+  font-weight: 800;
+  font-size: 19px;
+  color: #0a0a0a;
+  margin-bottom: 20px;
+}
+.mark span { color: var(--blue-bright); } /* the wordmark is blue everywhere else in the app */
+
+.back {
+  position: absolute;
+  top: 24px;
+  left: 26px;
+  z-index: 3;
+  color: #6b7280;
+  font-size: 13.5px;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.back:hover { color: #0a0a0a; }
+
+@media (max-width: 860px) {
+  .panel { grid-template-columns: 1fr; max-width: 440px; min-height: auto; }
+  .side { padding: 32px 28px; min-height: 150px; justify-content: flex-end; }
+  .sideSub { display: none; }
+  .formSide { padding: 32px 26px; }
+}

@@ -1,0 +1,312 @@
+/* THE ENGINE ROOM — /admin only.
+   Concept: 21st.dev "blueprint-bento-grid" (@dhileepkumargm) at 50% design
+   fidelity — its corner brackets, monospace readouts and technical framing are
+   kept; its generic cyan-on-navy is not. Money reads GOLD here for the same
+   reason it edges a gold lead card.
+
+   ⚠️ WHY THIS FILE EXISTS: /admin used to borrow ~17 classes from globals.css
+   (.badge, .btn-reveal, .table, .card-handle, .dash-card…) that the CUSTOMER
+   lead board also uses. Restyling those would have silently redesigned the
+   customer app. The surfaces are separate — their CSS is separate too.
+   Nothing in here may be imported by a customer page, and this file must never
+   grow rules for shared classes. */
+
+.room,
+.nav,
+.airlock {
+  --void: #070b14;
+  --panel: #0c1322;
+  --line: #1c2740;
+  --line-lit: #2c3d63;
+  --ink: #e8edf8;
+  --dim: #7d8bab;
+  --blue: #6b8cff;
+  --gold: #f0b429;
+  --silver: #cfd6e0;
+  --bronze: #d0885a;
+  --red: #ff6b6b;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  color: var(--ink);
+}
+
+.room {
+  min-height: 100vh;
+  padding: 26px 24px 60px;
+  background:
+    /* graph paper — the room is a schematic */
+    repeating-linear-gradient(0deg, rgba(108, 140, 255, 0.045) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(90deg, rgba(108, 140, 255, 0.045) 0 1px, transparent 1px 34px),
+    radial-gradient(90% 60% at 50% 0%, #101a30 0%, var(--void) 70%);
+}
+
+.head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 22px; }
+.title { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; color: var(--ink); }
+.sub { font-family: var(--mono); font-size: 11.5px; color: var(--dim); letter-spacing: 0.04em; margin-top: 4px; }
+
+/* ── the bento item: four corner brackets, from the 21st component ────── */
+.cell {
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 60%), var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 4px; /* blueprints are drawn, not rounded */
+  padding: 16px 18px;
+}
+.cell::before,
+.cell::after,
+.cell > .br1,
+.cell > .br2 {
+  content: "";
+  position: absolute;
+  width: 9px; height: 9px;
+  border: 1px solid var(--line-lit);
+  pointer-events: none;
+}
+.cell::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0; }
+.cell::after { top: -1px; right: -1px; border-left: 0; border-bottom: 0; }
+.cell > .br1 { bottom: -1px; left: -1px; border-right: 0; border-top: 0; }
+.cell > .br2 { bottom: -1px; right: -1px; border-left: 0; border-top: 0; }
+
+.label {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+.label::before { content: "[ "; }
+.label::after { content: " ]"; }
+
+/* ── readouts ─────────────────────────────────────────────────────────── */
+.readouts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+.readout { display: flex; flex-direction: column; gap: 7px; }
+.value { font-family: var(--mono); font-size: 27px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; }
+.value.gold { color: var(--gold); }
+.value.blue { color: var(--blue); }
+.meta { font-family: var(--mono); font-size: 10.5px; color: var(--dim); }
+
+/* budget gauge — spend against the cap, the one number that costs real money */
+.gauge { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.gaugeFill { height: 100%; background: linear-gradient(90deg, var(--gold), #ffd977); }
+.gaugeFill.hot { background: linear-gradient(90deg, var(--red), #ff9d7a); }
+
+/* ── layout ───────────────────────────────────────────────────────────── */
+.grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 12px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 12px; }
+/* grid/flex children default to min-width:auto, so ONE wide child (the console
+   line, the registry table) drags the whole track past the viewport — 430px
+   inside a 375px screen. Same trap as the lead board. */
+.grid > *, .stack > * { min-width: 0; }
+.cell { min-width: 0; }
+
+.cellHead { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+
+/* ── controls ─────────────────────────────────────────────────────────── */
+.run {
+  font-family: var(--mono);
+  font-size: 12.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+  color: #061024;
+  background: linear-gradient(180deg, #8aa5ff, var(--blue));
+  border: 0; border-radius: 3px; padding: 11px 16px; cursor: pointer;
+  box-shadow: 0 0 0 1px rgba(107, 140, 255, 0.4), 0 10px 24px -12px rgba(107, 140, 255, 0.8);
+  transition: filter 0.14s ease, transform 0.14s ease;
+}
+.run:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.run:disabled { opacity: 0.5; cursor: progress; }
+
+.ghost {
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em;
+  color: var(--ink); background: transparent;
+  border: 1px solid var(--line-lit); border-radius: 3px;
+  padding: 6px 10px; cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease;
+}
+.ghost:hover { border-color: var(--blue); color: var(--blue); }
+
+.field { display: flex; flex-direction: column; gap: 5px; }
+.fieldLabel { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim); }
+.input {
+  font-family: var(--mono); font-size: 13px;
+  color: var(--ink); background: #060a14;
+  border: 1px solid var(--line); border-radius: 3px;
+  padding: 8px 10px; width: 100%;
+}
+.input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px rgba(107, 140, 255, 0.16); }
+.row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+.check { display: flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; color: var(--dim); cursor: pointer; }
+.check input { accent-color: var(--blue); width: 14px; height: 14px; }
+
+/* the console line — the engine talks back here */
+.console {
+  font-family: var(--mono); font-size: 11.5px;
+  color: var(--blue);
+  background: #060a14;
+  border: 1px solid var(--line);
+  border-left: 2px solid var(--blue);
+  border-radius: 3px;
+  padding: 9px 11px;
+  min-height: 34px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.console.idle { color: var(--dim); border-left-color: var(--line-lit); }
+.console.bad { color: var(--red); border-left-color: var(--red); }
+
+/* ── registry table ───────────────────────────────────────────────────── */
+.table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 11.5px; }
+.table th {
+  text-align: left; font-weight: 600; font-size: 9.5px; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--dim);
+  padding: 0 10px 8px 0; border-bottom: 1px solid var(--line);
+}
+.table td { padding: 9px 10px 9px 0; border-bottom: 1px solid rgba(28, 39, 64, 0.6); color: var(--ink); }
+.table tr:last-child td { border-bottom: 0; }
+.tag { color: var(--blue); }
+.stateOn { color: var(--gold); }
+.stateOff { color: var(--dim); }
+.num { color: var(--silver); }
+
+.empty { font-family: var(--mono); font-size: 11.5px; color: var(--dim); }
+.tableWrap { overflow-x: auto; max-width: 100%; }
+
+@media (max-width: 900px) {
+  .readouts { grid-template-columns: 1fr 1fr; }
+  .grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .room { padding: 18px 14px 44px; }
+  .readouts { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .value { font-size: 22px; }
+  .head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  /* the nav wrapped into three ragged lines at 375 */
+  .nav { padding: 10px 14px; gap: 10px; }
+  .navBrand { font-size: 13px; }
+  .navBrand i { display: none; }
+  .navLinks { gap: 10px; }
+  .navWho { display: none; } /* the email is the first thing to go, not the controls */
+  .cellHead { flex-direction: column; align-items: flex-start; }
+  .input { font-size: 16px; } /* iOS zooms the page on any input below 16px */
+}
+
+/* ── the room's own nav (NOT .site-nav — that's the customer surface) ───── */
+.nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 24px;
+  background: #060a12;
+  border-bottom: 1px solid var(--line);
+}
+.navBrand { font-size: 15px; font-weight: 800; color: #e8edf8; text-decoration: none; letter-spacing: -0.01em; }
+.navBrand span { color: #6b8cff; }
+.navBrand i {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-style: normal; font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #7d8bab;
+}
+.navLinks { display: flex; align-items: center; gap: 16px; }
+.navLinks a {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase;
+  color: #7d8bab; text-decoration: none; transition: color 0.14s ease;
+}
+.navLinks a:hover { color: #6b8cff; }
+.navWho { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #4d5a78; }
+
+
+
+/* ── the airlock: /admin/login ──────────────────────────────────────────
+   The door has to look like the room behind it. This page used to wear the
+   CUSTOMER auth shell (gem refraction + .auth-card/.field/.btn-reveal from
+   globals.css) — which meant restyling the customer's login button also
+   restyled the admin's, and closed the last hole in the surface isolation. */
+.airlock {
+  /* PALETTE — lifted from the Tpip student dashboard
+     (Projects/Tpip/.../pages/Student/StudentSubmissions.jsx):
+       BG #0d1117 · CARD #161b22 · CARD2 #1c2128 · BORDER #21262d · LIME #adff2f
+     Scoped to .airlock ONLY, on purpose: the engine room behind this door stays
+     navy/blue. Declared AFTER the shared token block so it wins. The user was
+     told the door won't match the room and chose it knowingly (2026-07-17). */
+  --void: #0d1117;
+  --panel: #161b22;
+  --line: #21262d;
+  --line-lit: #30363d;
+  --ink: #f0f6fc;
+  --dim: #8b949e;
+  --blue: #adff2f; /* the accent IS lime here — every var(--blue) child follows */
+
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  background:
+    repeating-linear-gradient(0deg, rgba(173, 255, 47, 0.035) 0 1px, transparent 1px 34px),
+    repeating-linear-gradient(90deg, rgba(173, 255, 47, 0.035) 0 1px, transparent 1px 34px),
+    radial-gradient(80% 55% at 50% 0%, #161b22 0%, var(--void) 72%);
+  color: var(--ink);
+}
+/* the run-button's glow is a hardcoded blue rgba — relight it for the lime door */
+.airlock .run {
+  color: #0d1117;
+  background: linear-gradient(180deg, #c5ff63, var(--blue));
+  box-shadow:
+    0 0 0 1px rgba(173, 255, 47, 0.4),
+    0 10px 24px -12px rgba(173, 255, 47, 0.75);
+}
+.airlock .input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(173, 255, 47, 0.16);
+}
+.airlock .cell { background: var(--panel); }
+.airlockCell { width: 100%; max-width: 400px; padding: 26px 26px 24px; }
+.airlockMark {
+  font-size: 15px; font-weight: 800; color: var(--ink);
+  letter-spacing: -0.01em; margin-bottom: 20px;
+}
+.airlockMark span { color: var(--blue); }
+.airlockMark i {
+  font-family: var(--mono); font-style: normal; font-size: 10.5px; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim);
+}
+.airlockForm { display: flex; flex-direction: column; gap: 13px; }
+.airlockSubmit { width: 100%; margin-top: 4px; }
+.airlockNote {
+  font-family: var(--mono); font-size: 11px; line-height: 1.6; color: var(--dim);
+  border-left: 2px solid var(--line-lit); padding-left: 10px; margin-top: 16px;
+}
+.airlockAlt {
+  font-family: var(--mono); font-size: 11px; color: var(--dim);
+  text-align: center; margin-top: 18px;
+}
+.airlockAlt a { color: var(--blue); text-decoration: underline; text-underline-offset: 2px; }
+.airlockBack {
+  position: absolute; top: 20px; left: 22px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 0.05em;
+  color: var(--dim); text-decoration: none;
+}
+.airlockBack:hover { color: var(--blue); }
+.formError {
+  font-family: var(--mono); font-size: 11.5px; color: var(--red);
+  border-left: 2px solid var(--red); padding-left: 10px;
+}
+@media (max-width: 620px) {
+  .airlockCell { padding: 20px 18px; }
+}
+
+/* ── scrape planner ─────────────────────────────────────────────────────── */
+.planTotal {
+  font-family: var(--mono);
+  font-size: 22px; font-weight: 700; letter-spacing: -0.01em;
+  color: var(--gold); line-height: 1;
+  padding: 6px 0;
+}
+.planNote {
+  font-family: var(--mono); font-size: 11px; line-height: 1.6; color: var(--dim);
+  border-left: 2px solid var(--line-lit); padding-left: 10px; margin-top: 12px;
+}
+.planNote b { color: var(--gold); }
+
+/* no stepper arrows anywhere in the engine room — plain text boxes */
+.input::-webkit-outer-spin-button,
+.input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.input[type="number"] { -moz-appearance: textfield; appearance: textfield; }

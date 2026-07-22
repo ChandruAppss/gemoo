@@ -1,0 +1,41 @@
+/**
+ * CONTRACT — the shared stone vocabulary.
+ * Used by bio parsing AND stone-mention capture (F13) so both sides of the
+ * future Demand Index count the same words. Multi-word entries first.
+ */
+export const STONE_KEYWORDS: readonly string[] = [
+  "moss agate",
+  "welo opal",
+  "ethiopian opal",
+  "paraiba tourmaline",
+  "lab diamond",
+  "emerald",
+  "sapphire",
+  "ruby",
+  "diamond",
+  "opal",
+  "agate",
+  "jadeite",
+  "jade",
+  "quartz",
+  "jasper",
+  "moonstone",
+  "tourmaline",
+  "amethyst",
+  "topaz",
+  "garnet",
+  "peridot",
+  "aquamarine",
+  "citrine",
+  "tanzanite",
+  "spinel",
+  "pearl",
+  "morganite",
+  "alexandrite",
+  "turquoise",
+  "onyx",
+  "malachite",
+  "zircon",
+  "moissanite",
+  "gemstone",
+];
