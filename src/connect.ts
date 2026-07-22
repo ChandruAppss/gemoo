@@ -20,6 +20,7 @@ import { readEnv } from "@/adapters/env";
 import { makeMemoryDb } from "@/adapters/memory-db";
 import { seedAdmins, seedCustomers, seedHashtags, seedLeads, seedSettings } from "@/adapters/memory-seed";
 import { makeSupabaseDb } from "@/adapters/supabase-db";
+import { makePostgresDb } from "@/adapters/postgres-db";
 import { makeApifyScraper } from "@/adapters/scraper-apify";
 import { makeDemoScraper } from "@/adapters/scraper-demo";
 import { makeDevBilling } from "@/adapters/billing-dev";
@@ -89,7 +90,9 @@ function buildApp() {
   const db =
     env.dataMode === "supabase"
       ? makeSupabaseDb({ url: env.supabaseUrl as string, serviceRoleKey: env.supabaseServiceKey ?? "" })
-      : makeMemoryDb({ leads: seedLeads, customers: seedCustomers, admins: seedAdmins, hashtags: seedHashtags, settings: seedSettings });
+      : env.dataMode === "postgres"
+        ? makePostgresDb({ connectionString: env.databaseUrl as string })
+        : makeMemoryDb({ leads: seedLeads, customers: seedCustomers, admins: seedAdmins, hashtags: seedHashtags, settings: seedSettings });
   // REAL Apify scraper when APIFY_TOKEN is set (spends); otherwise the FREE
   // generative demo scraper — mints fresh realistic buyers each run, no spend.
   const scraper = env.apifyToken ? makeApifyScraper({ token: env.apifyToken }) : makeDemoScraper({ now });
