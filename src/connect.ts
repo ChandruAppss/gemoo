@@ -13,6 +13,7 @@
 
 // ── contracts (shared shapes only) ──────────────────────────────────
 import type { Lead } from "@/contracts/lead";
+import type { ScrapePlan } from "@/contracts/scrape-plan";
 import type { LeadCard } from "@/contracts/search";
 
 // ── adapters (side-effect edges) ─────────────────────────────────────

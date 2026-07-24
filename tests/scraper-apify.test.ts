@@ -6,8 +6,10 @@ import { makeApifyScraper } from "@/adapters/scraper-apify";
  * They pin the one fragile thing: the map from each actor's real output shape
  * to our contract types. The canned JSON mirrors Apify's documented fields.
  */
+// typed as `typeof fetch` so mock.calls carries fetch's real (url, init) tuple —
+// that's what lets the assertions below read the request body the adapter sent.
 function fakeFetch(dataset: unknown[]) {
-  return vi.fn(async () =>
+  return vi.fn<typeof fetch>(async () =>
     new Response(JSON.stringify(dataset), { status: 200, headers: { "content-type": "application/json" } }),
   );
 }

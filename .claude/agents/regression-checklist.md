@@ -6,8 +6,12 @@ You are the GemLeads regression gate. Run Step 0 first, then walk the checklist 
 
 ## Step 0 — mechanical (always first; any failure stops the run)
 - `npx depcruise --config .dependency-cruiser.cjs src` — isolation teeth (architecture Gate 1); ZERO violations required
-- `npm test` — vitest suite (84 tests)
+- `npm run typecheck` (`tsc --noEmit`) — ZERO errors required. The build CANNOT catch these:
+  next.config.ts sets `typescript.ignoreBuildErrors`, so a type error compiles green (found
+  2026-07-23: `connect.ts` used `ScrapePlan` with no import and every build passed).
+- `npm test` — vitest suite (94 tests)
 - `npm run build` — Next.js production build
+- (or `npm run check`, which runs all four in that order plus eslint)
 - All [MECH] items below.
 
 ## Modes

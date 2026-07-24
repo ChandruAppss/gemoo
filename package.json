@@ -9,9 +9,10 @@
     "test": "vitest run",
     "lint": "eslint src",
     "lint:deps": "depcruise --config .dependency-cruiser.cjs src",
+    "typecheck": "tsc --noEmit",
     "db:seed": "node scripts/seed-supabase.ts",
     "db:seed:postgres": "node scripts/seed-postgres.ts",
-    "check": "npm run lint:deps && npm run lint && npm run test && npm run build"
+    "check": "npm run lint:deps && npm run typecheck && npm run lint && npm run test && npm run build"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
