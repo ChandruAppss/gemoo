@@ -91,9 +91,14 @@ export function makeApifyScraper(config: ApifyConfig): ScraperPort {
       for (const u of urls) out[u] = null; // default every requested url to "no email"
       const clean = urls.slice(0, MAX_URLS_PER_CALL).filter(Boolean);
       if (clean.length === 0) return out;
+      // maxNbEmailsToScrape is a WHOLE-RUN cap, not per-site (Apify docs). The old
+      // value of 1 meant a nightly job over N sites stopped after the FIRST email
+      // and left every other lead with no contact — the bug that made every lead
+      // Bronze. Budget one email per site so each site can contribute; the mapper
+      // below keeps only the first email per seed, so over-fetch never leaks in.
       const items = await runActor(
         ACTOR.emails,
-        { urls: clean.map((u) => ({ url: withProtocol(u) })), maxNbEmailsToScrape: 1 },
+        { urls: clean.map((u) => ({ url: withProtocol(u) })), maxNbEmailsToScrape: clean.length },
         clean.length,
       );
       // the actor emits one row per email, tied to its seed url — first email wins

@@ -110,11 +110,20 @@ describe("Apify scraper adapter — maps real actor output to contracts", () => 
   });
 
   it("website emails → Record keyed by the requested url; missing = null", async () => {
-    const fetchImpl = fakeFetch([{ email: "sales@aurora.co.th", seed: "https://aurora.co.th" }]);
+    // REAL output shape of maximedupre/website-emails-scraper: { email, url, seedUrl }.
+    // (The old fixture used a fictional `seed` key, so the test stayed green while
+    // production mapped nothing — pin the documented field names here.)
+    const fetchImpl = fakeFetch([
+      { email: "sales@aurora.co.th", url: "https://aurora.co.th/contact", seedUrl: "https://aurora.co.th" },
+    ]);
     const s = makeApifyScraper({ token: "t", fetchImpl });
     const got = await s.scrapeWebsiteEmails(["aurora.co.th", "nowhere.example"]);
     expect(got["aurora.co.th"]).toBe("sales@aurora.co.th");
     expect(got["nowhere.example"]).toBeNull(); // requested but no row returned
+    // the email cap must scale with the batch — NOT a fixed 1 (which starved every
+    // site after the first and made every lead Bronze). Guards that regression.
+    const body = JSON.parse((fetchImpl.mock.calls[0][1] as RequestInit).body as string);
+    expect(body.maxNbEmailsToScrape).toBe(2);
   });
 
   it("a non-200 from an actor throws rather than silently returning nothing", async () => {
