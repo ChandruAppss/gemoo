@@ -10,6 +10,9 @@ export interface Env {
   adminPassword: string | null;
   /** When set, the REAL Apify scraper runs (and spends). Unset → dev fixture. */
   apifyToken: string | null;
+  /** Which profile actor enriches leads: "figue" (business email+phone, ~$1.10/1k)
+   *  or unset/"default" (apify, no contact fields). See scraper-apify.ts. */
+  apifyProfileActor: string | null;
   cronSecret: string | null;
   supabaseUrl: string | null;
   supabaseServiceKey: string | null;
@@ -30,6 +33,7 @@ export function readEnv(): Env {
     adminEmail: process.env.ADMIN_EMAIL ?? null,
     adminPassword: process.env.ADMIN_PASSWORD ?? null,
     apifyToken: process.env.APIFY_TOKEN ?? null,
+    apifyProfileActor: process.env.APIFY_PROFILE_ACTOR ?? null,
     cronSecret: process.env.CRON_SECRET ?? null,
     supabaseUrl,
     supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? null,

@@ -96,7 +96,9 @@ function buildApp() {
         : makeMemoryDb({ leads: seedLeads, customers: seedCustomers, admins: seedAdmins, hashtags: seedHashtags, settings: seedSettings });
   // REAL Apify scraper when APIFY_TOKEN is set (spends); otherwise the FREE
   // generative demo scraper — mints fresh realistic buyers each run, no spend.
-  const scraper = env.apifyToken ? makeApifyScraper({ token: env.apifyToken }) : makeDemoScraper({ now });
+  const scraper = env.apifyToken
+    ? makeApifyScraper({ token: env.apifyToken, profileActor: env.apifyProfileActor })
+    : makeDemoScraper({ now });
   const billing = makeDevBilling();
   // PayPal REST — inert until the admin saves a client id/secret in payment settings.
   const paypal = makePayPalRest();

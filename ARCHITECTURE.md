@@ -206,6 +206,12 @@ dependencies are injected by the root.
   scripts' RPC probe; their first full money-path walk happens when the env vars land.
 - **Apify scraper mapping** was verified against one live run; confirm again on the first production
   run. Without `APIFY_TOKEN` the free demo scraper runs so the board keeps growing.
+- **Profile actor is selectable** behind the ScraperPort via `APIFY_PROFILE_ACTOR`: unset/`default`
+  = `apify/instagram-profile-scraper` (~$8.30/1k, no business email/phone → Bronze leads); `figue`
+  = `figue/instagram-profile-scraper` (~$1.10/1k, returns `business_email` + `business_phone_number`
+  + address → contactable leads). Both bill Apify per profile; `figue` is the cheaper of the two.
+  Adding another actor = one entry in `PROFILE_ACTORS` (id + input key) in `scraper-apify.ts`;
+  `mapProfile` already reads the common field-name variants.
 - The memory adapter cannot hold a session across Vercel serverless functions — production MUST run
   `DATA_MODE=supabase` (or `postgres`). Permanent regression-checklist item since 2026-07-22.
 - `.claude/agents/regression-checklist.md` Step 0 still says "vitest suite (84 tests)" — it is 94.

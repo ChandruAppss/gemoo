@@ -28,9 +28,39 @@ const API = "https://api.apify.com/v2/acts";
 // actor ids use "~" in the REST path, not "/"
 const ACTOR = {
   hashtag: "apify~instagram-hashtag-scraper",
-  profile: "apify~instagram-profile-scraper",
   emails: "maximedupre~website-emails-scraper",
 };
+
+/**
+ * Which profile actor enriches each handle — selectable behind the SAME
+ * ScraperPort, because the default apify actor returns NO business email/phone
+ * (so every lead came back Bronze). Each entry pairs the actor id with the input
+ * key it expects (the actors disagree: `usernames` vs `profiles`). The output
+ * field names differ too; mapProfile() below reads all of them via fallbacks.
+ *
+ *   default — apify/instagram-profile-scraper. ~$8.30/1k. No email/phone.
+ *   figue   — figue/instagram-profile-scraper. ~$1.10/1k. business_email +
+ *             business_phone_number + business_address_json. Cheaper AND richer.
+ */
+export type ProfileActorKey = "default" | "figue";
+
+const PROFILE_ACTORS: Record<
+  ProfileActorKey,
+  { id: string; buildInput: (usernames: string[]) => Record<string, unknown> }
+> = {
+  default: {
+    id: "apify~instagram-profile-scraper",
+    buildInput: (usernames) => ({ usernames, includeAboutSection: true }),
+  },
+  figue: {
+    id: "figue~instagram-profile-scraper",
+    buildInput: (usernames) => ({ profiles: usernames }),
+  },
+};
+
+function resolveProfileActor(key: string | null | undefined) {
+  return key && key in PROFILE_ACTORS ? PROFILE_ACTORS[key as ProfileActorKey] : PROFILE_ACTORS.default;
+}
 
 /** Hard ceilings so a misconfigured run can't quietly spend a fortune. */
 const MAX_POSTS_PER_TAG = 60;
@@ -41,10 +71,13 @@ export interface ApifyConfig {
   token: string;
   /** Injected so this adapter stays testable without hitting the network. */
   fetchImpl?: typeof fetch;
+  /** Which profile actor to use (APIFY_PROFILE_ACTOR). Unknown/unset → default. */
+  profileActor?: string | null;
 }
 
 export function makeApifyScraper(config: ApifyConfig): ScraperPort {
   const doFetch = config.fetchImpl ?? fetch;
+  const profileActor = resolveProfileActor(config.profileActor);
 
   async function runActor<T = Record<string, unknown>>(
     actorId: string,
@@ -79,8 +112,8 @@ export function makeApifyScraper(config: ApifyConfig): ScraperPort {
       const usernames = handles.slice(0, MAX_PROFILES_PER_CALL).map(stripHash);
       if (usernames.length === 0) return [];
       const items = await runActor(
-        ACTOR.profile,
-        { usernames, includeAboutSection: true },
+        profileActor.id,
+        profileActor.buildInput(usernames),
         usernames.length,
       );
       return items.map(mapProfile).filter((p): p is RawProfile => p !== null);
@@ -144,13 +177,17 @@ function mapProfile(raw: Record<string, unknown>): RawProfile | null {
     followers: num(pick(raw, "followersCount", "followers", "edge_followed_by")),
     postsCount: numOrNull(pick(raw, "postsCount", "posts", "mediaCount")),
     isBusiness: bool(pick(raw, "isBusinessAccount", "is_business_account", "isBusiness")),
-    businessCategory: str(pick(raw, "businessCategoryName", "categoryName", "category", "business_category_name")),
+    businessCategory: str(pick(raw, "businessCategoryName", "categoryName", "category", "business_category_name", "category_name")),
     website,
-    // the profile scraper's aboutSection gives a country but not a city
-    addressCity: str(pick(raw, "city", "addressCity")),
-    addressCountry: str(pick(raw, "country", "addressCountry", "public_address_country")) ?? countryFromAbout(raw),
-    publicPhone: str(pick(raw, "public_phone_number", "publicPhoneNumber", "phone")),
-    publicEmail: str(pick(raw, "public_email", "publicEmail", "email", "businessEmail")),
+    // the default actor's aboutSection gives a country; figue nests city+country
+    // in business_address_json — read both, city from figue is a real signal.
+    addressCity: str(pick(raw, "city", "addressCity")) ?? businessAddress(raw).city,
+    addressCountry:
+      str(pick(raw, "country", "addressCountry", "public_address_country")) ??
+      countryFromAbout(raw) ??
+      businessAddress(raw).country,
+    publicPhone: str(pick(raw, "public_phone_number", "publicPhoneNumber", "phone", "business_phone_number", "businessPhone")),
+    publicEmail: str(pick(raw, "public_email", "publicEmail", "email", "businessEmail", "business_email")),
     // wa.me links most often live in the bio/external url, not a field
     whatsapp: rawWhatsapp ?? waFromText(website) ?? waFromText(str(pick(raw, "biography", "bio"))),
   };
@@ -202,4 +239,26 @@ function countryFromAbout(raw: Record<string, unknown>): string | null {
     return str((about as Record<string, unknown>)["country"]);
   }
   return null;
+}
+
+/**
+ * figue's `business_address_json` — Instagram's structured business address,
+ * arriving as either a JSON string or an object. Pull the human signals
+ * (city_name, country_code/country) for country resolution; never throw.
+ */
+function businessAddress(raw: Record<string, unknown>): { city: string | null; country: string | null } {
+  let addr = raw["business_address_json"] ?? raw["businessAddressJson"] ?? raw["business_address"];
+  if (typeof addr === "string") {
+    try {
+      addr = JSON.parse(addr);
+    } catch {
+      return { city: null, country: null };
+    }
+  }
+  if (!addr || typeof addr !== "object") return { city: null, country: null };
+  const a = addr as Record<string, unknown>;
+  return {
+    city: str(pick(a, "city_name", "city")),
+    country: str(pick(a, "country", "country_name", "country_code")),
+  };
 }

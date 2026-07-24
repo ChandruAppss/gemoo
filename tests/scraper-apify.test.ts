@@ -101,6 +101,47 @@ describe("Apify scraper adapter — maps real actor output to contracts", () => 
     });
   });
 
+  it("figue profile actor: sends `profiles` input and maps business email/phone/address", async () => {
+    const fetchImpl = fakeFetch([
+      {
+        username: "greendream_emeralds",
+        full_name: "GreenDream Emeralds",
+        biography: "Colombian emeralds",
+        followersCount: 5416,
+        is_business_account: true,
+        category_name: "Jewelry/Watches",
+        external_url: "greendream.co",
+        business_email: "hello@greendream.co",
+        business_phone_number: "+15551234567",
+        business_address_json: '{"city_name":"Bogota","country_code":"Colombia"}',
+      },
+    ]);
+    const s = makeApifyScraper({ token: "t", fetchImpl, profileActor: "figue" });
+    const [p] = await s.fetchProfiles(["greendream_emeralds"]);
+    // the figue actor takes `profiles`, not `usernames`
+    const body = JSON.parse((fetchImpl.mock.calls[0][1] as RequestInit).body as string);
+    expect(body.profiles).toEqual(["greendream_emeralds"]);
+    expect(body.usernames).toBeUndefined();
+    // and the contact fields the default actor never returned now map through
+    expect(p).toMatchObject({
+      igHandle: "greendream_emeralds",
+      businessCategory: "Jewelry/Watches",
+      publicEmail: "hello@greendream.co",
+      publicPhone: "+15551234567",
+      addressCity: "Bogota",
+      addressCountry: "Colombia",
+    });
+  });
+
+  it("unknown profileActor falls back to the default actor (`usernames` input)", async () => {
+    const fetchImpl = fakeFetch([{ username: "x", biography: "" }]);
+    const s = makeApifyScraper({ token: "t", fetchImpl, profileActor: "nonsense" });
+    await s.fetchProfiles(["x"]);
+    const body = JSON.parse((fetchImpl.mock.calls[0][1] as RequestInit).body as string);
+    expect(body.usernames).toEqual(["x"]);
+    expect(body.profiles).toBeUndefined();
+  });
+
   it("caps posts at the safety ceiling even if asked for more", async () => {
     const fetchImpl = fakeFetch([]);
     const s = makeApifyScraper({ token: "t", fetchImpl });
