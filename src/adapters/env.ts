@@ -10,8 +10,9 @@ export interface Env {
   adminPassword: string | null;
   /** When set, the REAL Apify scraper runs (and spends). Unset → dev fixture. */
   apifyToken: string | null;
-  /** Which profile actor enriches leads: "figue" (business email+phone, ~$1.10/1k)
-   *  or unset/"default" (apify, no contact fields). See scraper-apify.ts. */
+  /** Which profile actor enriches leads. Unset → "apify" (api-scraper: business
+   *  email+phone, ~$1.40/1k). Override with "profile" (no contacts) or "figue".
+   *  See scraper-apify.ts. */
   apifyProfileActor: string | null;
   cronSecret: string | null;
   supabaseUrl: string | null;

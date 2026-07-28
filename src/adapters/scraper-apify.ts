@@ -33,29 +33,30 @@ const ACTOR = {
 
 /**
  * Which profile actor enriches each handle — selectable behind the SAME
- * ScraperPort, because the default apify actor returns NO business email/phone
- * (so every lead came back Bronze). Each entry pairs the actor id with the input
- * key it expects (the actors disagree: `usernames` vs `profiles`). The output
- * field names differ too; mapProfile() below reads all of them via fallbacks.
+ * ScraperPort. Each entry pairs the actor id with the input key it expects (the
+ * actors disagree: `directUrls` vs `usernames` vs `profiles`). The output field
+ * names differ too; mapProfile() below reads all of them via fallbacks.
  *
- *   default — apify/instagram-profile-scraper (first-party). ~$8.30/1k. Returns
+ * DEFAULT is `apify` (the api-scraper) — the old profile-scraper returned NO
+ * business email/phone, so every lead came back Bronze. The default now returns
+ * contacts and costs less.
+ *
+ *   apify   — apify/instagram-api-scraper (first-party, DEFAULT). ~$1.40/1k.
+ *             `resultsType:"details"` returns Instagram's full API payload,
+ *             incl. business contact fields.
+ *   profile — apify/instagram-profile-scraper (first-party). ~$8.30/1k. Returns
  *             NO business email/phone (only an `about` join-date + country).
- *   apify   — apify/instagram-api-scraper (first-party). ~$1.40/1k. `resultsType:
- *             "details"` returns Instagram's full API payload, incl. business
- *             contact fields. First-party AND cheaper than the profile scraper.
  *   figue   — figue/instagram-profile-scraper (third-party). ~$1.10/1k.
  *             business_email + business_phone_number + business_address_json.
  */
-export type ProfileActorKey = "default" | "apify" | "figue";
+export type ProfileActorKey = "apify" | "profile" | "figue";
+
+const DEFAULT_PROFILE_ACTOR: ProfileActorKey = "apify";
 
 const PROFILE_ACTORS: Record<
   ProfileActorKey,
   { id: string; buildInput: (usernames: string[]) => Record<string, unknown> }
 > = {
-  default: {
-    id: "apify~instagram-profile-scraper",
-    buildInput: (usernames) => ({ usernames, includeAboutSection: true }),
-  },
   apify: {
     id: "apify~instagram-api-scraper",
     // this actor takes profile URLs; "details" = profile metadata, resultsLimit 0
@@ -66,6 +67,10 @@ const PROFILE_ACTORS: Record<
       resultsLimit: 0,
     }),
   },
+  profile: {
+    id: "apify~instagram-profile-scraper",
+    buildInput: (usernames) => ({ usernames, includeAboutSection: true }),
+  },
   figue: {
     id: "figue~instagram-profile-scraper",
     buildInput: (usernames) => ({ profiles: usernames }),
@@ -73,7 +78,9 @@ const PROFILE_ACTORS: Record<
 };
 
 function resolveProfileActor(key: string | null | undefined) {
-  return key && key in PROFILE_ACTORS ? PROFILE_ACTORS[key as ProfileActorKey] : PROFILE_ACTORS.default;
+  return key && key in PROFILE_ACTORS
+    ? PROFILE_ACTORS[key as ProfileActorKey]
+    : PROFILE_ACTORS[DEFAULT_PROFILE_ACTOR];
 }
 
 /** Hard ceilings so a misconfigured run can't quietly spend a fortune. */
@@ -85,7 +92,7 @@ export interface ApifyConfig {
   token: string;
   /** Injected so this adapter stays testable without hitting the network. */
   fetchImpl?: typeof fetch;
-  /** Which profile actor to use (APIFY_PROFILE_ACTOR). Unknown/unset → default. */
+  /** Which profile actor to use (APIFY_PROFILE_ACTOR). Unknown/unset → apify (api-scraper). */
   profileActor?: string | null;
 }
 

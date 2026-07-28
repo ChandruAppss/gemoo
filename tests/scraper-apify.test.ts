@@ -159,13 +159,23 @@ describe("Apify scraper adapter — maps real actor output to contracts", () => 
     });
   });
 
-  it("unknown profileActor falls back to the default actor (`usernames` input)", async () => {
+  it("unknown/unset profileActor falls back to the DEFAULT api-scraper (`directUrls`)", async () => {
     const fetchImpl = fakeFetch([{ username: "x", biography: "" }]);
     const s = makeApifyScraper({ token: "t", fetchImpl, profileActor: "nonsense" });
     await s.fetchProfiles(["x"]);
     const body = JSON.parse((fetchImpl.mock.calls[0][1] as RequestInit).body as string);
-    expect(body.usernames).toEqual(["x"]);
+    expect(body.directUrls).toEqual(["https://www.instagram.com/x/"]);
+    expect(body.usernames).toBeUndefined();
     expect(body.profiles).toBeUndefined();
+  });
+
+  it("profileActor 'profile' selects the old profile-scraper (`usernames` input)", async () => {
+    const fetchImpl = fakeFetch([{ username: "x", biography: "" }]);
+    const s = makeApifyScraper({ token: "t", fetchImpl, profileActor: "profile" });
+    await s.fetchProfiles(["x"]);
+    const body = JSON.parse((fetchImpl.mock.calls[0][1] as RequestInit).body as string);
+    expect(body.usernames).toEqual(["x"]);
+    expect(body.directUrls).toBeUndefined();
   });
 
   it("caps posts at the safety ceiling even if asked for more", async () => {

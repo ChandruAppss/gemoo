@@ -207,13 +207,13 @@ dependencies are injected by the root.
 - **Apify scraper mapping** was verified against one live run; confirm again on the first production
   run. Without `APIFY_TOKEN` the free demo scraper runs so the board keeps growing.
 - **Profile actor is selectable** behind the ScraperPort via `APIFY_PROFILE_ACTOR` (all bill Apify
-  per profile): unset/`default` = `apify/instagram-profile-scraper` (first-party, ~$8.30/1k, no
-  business email/phone → Bronze leads); `apify` = `apify/instagram-api-scraper` (first-party,
-  ~$1.40/1k, `resultsType:"details"` returns IG's full payload incl. business contacts); `figue`
-  = `figue/instagram-profile-scraper` (third-party, ~$1.10/1k, `business_email` +
-  `business_phone_number` + address). `apify` and `figue` are both cheaper than the default AND make
-  leads contactable. Adding another actor = one entry in `PROFILE_ACTORS` (id + input builder) in
-  `scraper-apify.ts`; `mapProfile` already reads the common field-name variants.
+  per profile). The DEFAULT (unset) is `apify` = `apify/instagram-api-scraper` (first-party,
+  ~$1.40/1k, `resultsType:"details"` returns IG's full payload incl. business contacts). Overrides:
+  `profile` = `apify/instagram-profile-scraper` (first-party, ~$8.30/1k, no business email/phone →
+  Bronze leads — the old default); `figue` = `figue/instagram-profile-scraper` (third-party,
+  ~$1.10/1k, `business_email` + `business_phone_number` + address). Adding another actor = one entry
+  in `PROFILE_ACTORS` (id + input builder) + `DEFAULT_PROFILE_ACTOR` in `scraper-apify.ts`;
+  `mapProfile` already reads the common field-name variants.
 - The memory adapter cannot hold a session across Vercel serverless functions — production MUST run
   `DATA_MODE=supabase` (or `postgres`). Permanent regression-checklist item since 2026-07-22.
 - `.claude/agents/regression-checklist.md` Step 0 still says "vitest suite (84 tests)" — it is 94.
