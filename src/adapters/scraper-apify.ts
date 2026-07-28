@@ -38,11 +38,15 @@ const ACTOR = {
  * key it expects (the actors disagree: `usernames` vs `profiles`). The output
  * field names differ too; mapProfile() below reads all of them via fallbacks.
  *
- *   default — apify/instagram-profile-scraper. ~$8.30/1k. No email/phone.
- *   figue   — figue/instagram-profile-scraper. ~$1.10/1k. business_email +
- *             business_phone_number + business_address_json. Cheaper AND richer.
+ *   default — apify/instagram-profile-scraper (first-party). ~$8.30/1k. Returns
+ *             NO business email/phone (only an `about` join-date + country).
+ *   apify   — apify/instagram-api-scraper (first-party). ~$1.40/1k. `resultsType:
+ *             "details"` returns Instagram's full API payload, incl. business
+ *             contact fields. First-party AND cheaper than the profile scraper.
+ *   figue   — figue/instagram-profile-scraper (third-party). ~$1.10/1k.
+ *             business_email + business_phone_number + business_address_json.
  */
-export type ProfileActorKey = "default" | "figue";
+export type ProfileActorKey = "default" | "apify" | "figue";
 
 const PROFILE_ACTORS: Record<
   ProfileActorKey,
@@ -51,6 +55,16 @@ const PROFILE_ACTORS: Record<
   default: {
     id: "apify~instagram-profile-scraper",
     buildInput: (usernames) => ({ usernames, includeAboutSection: true }),
+  },
+  apify: {
+    id: "apify~instagram-api-scraper",
+    // this actor takes profile URLs; "details" = profile metadata, resultsLimit 0
+    // keeps it from also paying to scrape each profile's recent posts.
+    buildInput: (usernames) => ({
+      directUrls: usernames.map((u) => `https://www.instagram.com/${u}/`),
+      resultsType: "details",
+      resultsLimit: 0,
+    }),
   },
   figue: {
     id: "figue~instagram-profile-scraper",

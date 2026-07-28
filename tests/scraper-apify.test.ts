@@ -133,6 +133,32 @@ describe("Apify scraper adapter — maps real actor output to contracts", () => 
     });
   });
 
+  it("apify api-scraper: requests directUrls + details and maps contacts", async () => {
+    const fetchImpl = fakeFetch([
+      {
+        username: "greendream_emeralds",
+        fullName: "GreenDream Emeralds",
+        biography: "Colombian emeralds",
+        followersCount: 5416,
+        isBusinessAccount: true,
+        businessCategoryName: "Jewelry/Watches",
+        externalUrl: "greendream.co",
+        public_email: "hello@greendream.co",
+        public_phone_number: "+15551234567",
+      },
+    ]);
+    const s = makeApifyScraper({ token: "t", fetchImpl, profileActor: "apify" });
+    const [p] = await s.fetchProfiles(["greendream_emeralds"]);
+    const body = JSON.parse((fetchImpl.mock.calls[0][1] as RequestInit).body as string);
+    expect(body.directUrls).toEqual(["https://www.instagram.com/greendream_emeralds/"]);
+    expect(body.resultsType).toBe("details");
+    expect(p).toMatchObject({
+      igHandle: "greendream_emeralds",
+      publicEmail: "hello@greendream.co",
+      publicPhone: "+15551234567",
+    });
+  });
+
   it("unknown profileActor falls back to the default actor (`usernames` input)", async () => {
     const fetchImpl = fakeFetch([{ username: "x", biography: "" }]);
     const s = makeApifyScraper({ token: "t", fetchImpl, profileActor: "nonsense" });
